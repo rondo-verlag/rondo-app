@@ -35,7 +35,7 @@
     "midi-player-js": "^2.0.17",
     "pdfjs-dist": "^6.3.289",
     "smplr": "^1.0.0",
-    "swiper": "^14.3.0",
+    "swiper": "^14.5.0",
     "vue": "^3.5.44",
     "vue-router": "^5.4.0"
   },
