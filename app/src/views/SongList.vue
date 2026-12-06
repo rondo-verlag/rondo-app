@@ -67,20 +67,7 @@ import { App } from "@capacitor/app";
 import songdata from '@/services/songdata';
 import ISong from "@/interfaces/ISong";
 import AppState from "@/AppState";
-
-const songFilter = (song: ISong, query: string): boolean => {
-  if (query === '') {
-    return true;
-  }
-
-  return (song.title.toLowerCase().includes(query.toLowerCase()) ||
-    !song.alternative && (song.interpret.toLowerCase().includes(query.toLowerCase())) ||
-    !song.alternative && song.pageRondo2017 == parseInt(query) ||
-    !song.alternative && song.pageRondo2021 == parseInt(query) ||
-    !song.alternative && song.pageRondoRed == parseInt(query) ||
-    !song.alternative && song.pageRondoBlue == parseInt(query) ||
-    !song.alternative && song.pageRondoGreen == parseInt(query));
-};
+import songFilter from "@/utils/songFilter";
 
 export default defineComponent({
   name: 'Home',
