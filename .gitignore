@@ -415,3 +415,7 @@ xcuserdata/
 # .pnp.*
 
 # End of https://www.toptal.com/developers/gitignore/api/linux,macos,windows,yarn,node,android,visualstudiocode,intellij+all,xcode
+
+# Cypress
+/app/tests/e2e/screenshots
+/app/tests/e2e/videos
