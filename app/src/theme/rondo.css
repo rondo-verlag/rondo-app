@@ -63,3 +63,17 @@ ion-header .icon.icon--active {
 .container {
   padding: 24px 16px;
 }
+
+/* Dialogs: the default text is gray on black and hard to read */
+ion-alert.rondo-alert {
+  --background: #2a2a2a;
+}
+
+ion-alert.rondo-alert .alert-message {
+  color: white;
+}
+
+ion-alert.rondo-alert .alert-button {
+  color: darkorange;
+  font-weight: bold;
+}

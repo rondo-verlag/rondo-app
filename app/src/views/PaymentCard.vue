@@ -33,7 +33,7 @@
             <b>Lokaler Kaufstatus: </b> {{ hasBought ? "Gekauft" : "Nicht Gekauft" }}
           </div>
           <div class="localState">
-            <b>APP Store Kaufstatus: </b> {{ hasBought ? "Gekauft" : "Nicht Gekauft" }}
+            <b>{{ storeName }} Kaufstatus: </b> {{ storeStatusText }}
           </div>
 
           <div v-if="purchaseLogs.length > 0" class="purchase-logs-container">
@@ -64,9 +64,18 @@ import {
   IonPage,
   IonToolbar
 } from "@ionic/vue";
+import { Capacitor } from "@capacitor/core";
 import { defineComponent } from "vue";
-import AppState from "@/AppState";
+import AppState, { StoreStatus } from "@/AppState";
 import PurchaseService from "@/services/purchase.service";
+
+const STORE_STATUS_TEXTS: Record<StoreStatus, string> = {
+  checking: "Wird geprüft…",
+  unavailable: "Nicht erreichbar",
+  notOwned: "Nicht Gekauft",
+  pending: "Ausstehend",
+  owned: "Gekauft"
+};
 
 export default defineComponent({
   name: "PaymentCard",
@@ -92,9 +101,18 @@ export default defineComponent({
         AppState.setHasBought(val);
       }
     },
+    storeName(): string {
+      return Capacitor.getPlatform() === "ios" ? "App Store" : "Play Store";
+    },
+    storeStatusText(): string {
+      return STORE_STATUS_TEXTS[AppState.storeStatus];
+    },
     purchaseLogs(): string[] {
       return AppState.purchaseLogs;
     }
+  },
+  ionViewWillEnter() {
+    PurchaseService.refreshStatus();
   },
   methods: {
     buyFullversion() {

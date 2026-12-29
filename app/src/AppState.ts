@@ -5,14 +5,21 @@ export const DEFAULT_SCROLL_SPEED = 5;
 export const MIN_SCROLL_SPEED = 1;
 export const MAX_SCROLL_SPEED = 10;
 
+// What the App Store / Play Store knows about the full version
+export type StoreStatus = 'checking' | 'unavailable' | 'notOwned' | 'pending' | 'owned';
+
 const state = reactive({
   hasBought: false,
+  storeStatus: 'checking' as StoreStatus,
   purchaseLogs: [] as string[],
   scrollSpeed: DEFAULT_SCROLL_SPEED,
   setHasBought: (val: boolean) => {
     state.hasBought = val;
     // save value in persistent storage
     Preferences.set({ key: 'hasBought', value: val ? 'true' : 'false' });
+  },
+  setStoreStatus: (val: StoreStatus) => {
+    state.storeStatus = val;
   },
   addPurchaseLog: (log: string) => {
     const timestamp = new Date().toISOString().substring(11, 19);
