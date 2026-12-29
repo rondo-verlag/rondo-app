@@ -47,6 +47,36 @@ Run in iOS Simulator:
 
 XCode must be installed and started once for this to work.
 
+## Testing in-app purchases
+
+Both platforms use the official test environment of the store. The app contains no test code, and nobody is charged.
+
+### iOS: StoreKit Testing in Xcode
+
+Open the project with `ionic capacitor open ios`, choose a scheme and press Run:
+
+ - **App StoreKit Test**: simulated purchases from `app/ios/App/App/Rondo.storekit`, no Apple account needed
+ - **App**: the real store, or the sandbox with a sandbox account
+
+The simulated store is only active when the app is started from Xcode, not with `ionic capacitor run ios`.
+
+To test the purchase again, delete it in Xcode (Debug > StoreKit > Manage Transactions) and delete the app from the simulator, because the app remembers the purchase.
+To simulate errors, open `Rondo.storekit` in Xcode and use the options there and in the Editor menu.
+
+[Apple documentation](https://developer.apple.com/documentation/xcode/setting-up-storekit-testing-in-xcode)
+
+### Android: license testers
+
+ 1. Add the Google account of the tester as a license tester in the [Play Console](https://support.google.com/googleplay/android-developer/answer/6062777).
+ 2. Sign in with this account in the Play Store on a device, or on an emulator with Play Store.
+ 3. Start the app with `ionic capacitor run android`. Debug builds work and don't have to be uploaded.
+
+License testers get test payment methods in the normal Google Play dialog, for example "Test instrument, always approves" and "Test instrument, always declines". All other accounts pay normally.
+
+To test the purchase again, refund and revoke it in the Play Console and delete the app data.
+
+[Google documentation](https://developer.android.com/google/play/billing/test)
+
 ## Release
 
 Change Version:

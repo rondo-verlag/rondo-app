@@ -2,7 +2,7 @@ PODS:
   - Capacitor (9.2.1)
   - CapacitorApp (9.0.3):
     - Capacitor
-  - CapacitorCommunityKeepAwake (8.0.1):
+  - CapacitorCommunityKeepAwake (9.0.0):
     - Capacitor
   - CapacitorCordova (9.2.1):
     - Capacitor (= 9.2.1)
@@ -56,7 +56,7 @@ EXTERNAL SOURCES:
 SPEC CHECKSUMS:
   Capacitor: 4e48439a071489acf339a4d2302fef9c1b54baf6
   CapacitorApp: 058b1d956f845f843f61d03aaa02ea615dff8c34
-  CapacitorCommunityKeepAwake: d41922812644562e94a79acaf7f41e6d9413af8c
+  CapacitorCommunityKeepAwake: c7f116193ac631e6a7fc082e7e97f4a6104a8466
   CapacitorCordova: 2aee6d52323c0facd43a01309af4a8c8e8366ef0
   CapacitorHaptics: 180b7d3726681c916015a89d56ea460f03d4d6d5
   CapacitorKeyboard: e83f70475eba1ad40d04ea1bc91789a844058d76

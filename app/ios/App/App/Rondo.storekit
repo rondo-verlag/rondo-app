@@ -1,0 +1,18 @@
+{
+  "identifier" : "4E1C7A10",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "5.00",
+      "familyShareable" : false,
+      "internalID" : "6A7B8C9D",
+      "localizations" : [ { "description" : "Alle Lieder", "displayName" : "Rondo Vollversion", "locale" : "de" } ],
+      "productID" : "ch.rondo.songbookapp.fullversion",
+      "referenceName" : "Vollversion",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : { "_locale" : "de_CH", "_storefront" : "CHE" },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}

@@ -32,7 +32,9 @@ class purchaseService {
         })
         .then(() => {
           AppState.addPurchaseLog('Store Updated');
-          return this.restore();
+          // Only read the known purchase state here. Restoring through the App Store
+          // would show an Apple sign-in dialog on every app start.
+          this.restorePurchases();
         })
         .catch(err => {
           AppState.addPurchaseLog('Store Initialization Error: ' + JSON.stringify(err));
@@ -68,7 +70,8 @@ class purchaseService {
   private setupVerification() {
     this.store.when().verified((receipt) => {
       AppState.addPurchaseLog('Receipt Verified: ' + receipt.id);
-      if (receipt.id == PRODUCT_ID) {
+      // receipt.id is a transaction id, not a product id, so ask the store instead
+      if (this.store.owned(PRODUCT_ID)) {
         AppState.setHasBought(true);
       }
       receipt.finish();
@@ -76,8 +79,8 @@ class purchaseService {
   }
 
   public buy() {
-    // Try restoring first
-    this.restore();
+    // Skip the order if the store already knows about the purchase
+    this.restorePurchases();
 
     if (AppState.hasBought !== true) {
       const product = this.store.get(PRODUCT_ID);
@@ -98,13 +101,17 @@ class purchaseService {
 
   public restore() {
     this.restorePurchasesIOS();
-    this.restorePurchases();
   }
-
 
   private restorePurchasesIOS() {
     AppState.addPurchaseLog('Restoring purchases (iOS)...');
     this.store.restorePurchases()
+      .then(err => {
+        if (err) {
+          AppState.addPurchaseLog('Error restoring purchases: ' + JSON.stringify(err));
+        }
+        this.restorePurchases();
+      })
       .catch(err => AppState.addPurchaseLog('Error restoring purchases: ' + JSON.stringify(err)));
   }
 
