@@ -3,29 +3,29 @@
     <ion-header>
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-button @click="goBack()" class="rondo-back-button">
+          <ion-button @click="goBack()" class="rondo-back-button" aria-label="Zurück">
             <i class="icon rondo-icon-arrow"></i>
           </ion-button>
         </ion-buttons>
         <ion-buttons slot="end" class="rondo-header-buttons-right" v-if="section === 'text'">
-          <ion-button ion-button :href="currentSong.links.youtube" v-if="currentSong && currentSong?.links?.youtube">
+          <ion-button ion-button :href="currentSong.links.youtube" v-if="currentSong && currentSong?.links?.youtube" aria-label="Auf YouTube ansehen">
             <i class="icon rondo-icon-youtube"></i>
           </ion-button>
-          <ion-button ion-button @click="toggleChords()">
+          <ion-button ion-button @click="toggleChords()" aria-label="Akkorde ein- oder ausblenden">
             <i class="icon rondo-icon-show-chord"></i>
           </ion-button>
-          <ion-button ion-button @click="startAutoScroll()" v-if="!isScrolling">
+          <ion-button ion-button @click="startAutoScroll()" v-if="!isScrolling" aria-label="Automatisch scrollen">
             <i class="icon rondo-icon-scroll"></i>
           </ion-button>
-          <ion-button ion-button @click="stopAutoScroll()" v-if="isScrolling">
+          <ion-button ion-button @click="stopAutoScroll()" v-if="isScrolling" aria-label="Automatisches Scrollen stoppen">
             <i class="icon rondo-icon-scroll icon--active"></i>
           </ion-button>
         </ion-buttons>
         <ion-buttons slot="end" class="rondo-header-buttons-right" v-if="section === 'notes'">
-          <ion-button ion-button @click="startSong()" v-if="!isPlaying">
+          <ion-button ion-button @click="startSong()" v-if="!isPlaying" aria-label="Lied abspielen">
             <i class="icon rondo-icon-listen"></i>
           </ion-button>
-          <ion-button ion-button @click="stopSong()" v-if="isPlaying">
+          <ion-button ion-button @click="stopSong()" v-if="isPlaying" aria-label="Wiedergabe stoppen">
             <i class="icon rondo-icon-listen icon--active"></i>
           </ion-button>
         </ion-buttons>
@@ -60,7 +60,7 @@
     <ion-content :fullscreen="true" v-if="section === 'chords'" :class="'orientation--' + orientation">
       <div class="chord-list">
         <template v-for="chord in currentSong.chords" :key="chord">
-          <i :class="'rondo-icon-chord-' + chord.replace('+','plus')" @click="playChord(chord)"></i>
+          <i :class="'rondo-icon-chord-' + chord.replace('+','plus')" role="button" :aria-label="'Akkord ' + chord + ' abspielen'" @click="playChord(chord)"></i>
         </template>
       </div>
     </ion-content>
@@ -72,9 +72,9 @@
     <ion-footer>
       <ion-toolbar>
         <div class="rondo-tabs">
-          <span @click="section='text'" :class="{'rondo-tab--selected': section === 'text'}"><i class="rondo-icon-text"></i></span>
-          <span @click="section='chords'" :class="{'rondo-tab--selected': section === 'chords'}"><i class="rondo-icon-chords"></i></span>
-          <span @click="section='notes'" :class="{'rondo-tab--selected': section === 'notes'}"><i class="rondo-icon-notes"></i></span>
+          <span role="button" aria-label="Liedtext" @click="section='text'" :class="{'rondo-tab--selected': section === 'text'}"><i class="rondo-icon-text"></i></span>
+          <span role="button" aria-label="Akkorde" @click="section='chords'" :class="{'rondo-tab--selected': section === 'chords'}"><i class="rondo-icon-chords"></i></span>
+          <span role="button" aria-label="Noten" @click="section='notes'" :class="{'rondo-tab--selected': section === 'notes'}"><i class="rondo-icon-notes"></i></span>
         </div>
       </ion-toolbar>
     </ion-footer>
