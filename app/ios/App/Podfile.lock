@@ -1,22 +1,22 @@
 PODS:
-  - Capacitor (8.4.2):
-    - CapacitorCordova
-  - CapacitorApp (8.1.1):
+  - Capacitor (9.2.1)
+  - CapacitorApp (9.0.3):
     - Capacitor
   - CapacitorCommunityKeepAwake (8.0.1):
     - Capacitor
-  - CapacitorCordova (8.4.2)
-  - CapacitorHaptics (8.0.2):
+  - CapacitorCordova (9.2.1):
+    - Capacitor (= 9.2.1)
+  - CapacitorHaptics (9.0.0):
     - Capacitor
-  - CapacitorKeyboard (8.0.5):
+  - CapacitorKeyboard (9.0.0):
     - Capacitor
-  - CapacitorPreferences (8.0.1):
+  - CapacitorPreferences (9.0.3):
     - Capacitor
-  - CapacitorScreenOrientation (8.0.1):
+  - CapacitorScreenOrientation (9.0.3):
     - Capacitor
-  - CapacitorStatusBar (8.0.3):
+  - CapacitorStatusBar (9.0.4):
     - Capacitor
-  - CordovaPlugins (8.4.2):
+  - CordovaPlugins (9.2.1):
     - CapacitorCordova
 
 DEPENDENCIES:
@@ -54,17 +54,17 @@ EXTERNAL SOURCES:
     :path: "../capacitor-cordova-ios-plugins"
 
 SPEC CHECKSUMS:
-  Capacitor: 52f999235b8bd6a7d01694753f4f4d54d182e3a3
-  CapacitorApp: 305bd13c44f6f9d164e2ee66a4faa956ed8c0e06
+  Capacitor: 4e48439a071489acf339a4d2302fef9c1b54baf6
+  CapacitorApp: 058b1d956f845f843f61d03aaa02ea615dff8c34
   CapacitorCommunityKeepAwake: d41922812644562e94a79acaf7f41e6d9413af8c
-  CapacitorCordova: 345eacdc4c8282415446aea4acd8c77d82480bd4
-  CapacitorHaptics: 296f771ecd89c7a1bd92a7b6826a7d268e2e70f5
-  CapacitorKeyboard: b6b0744890cdb1d9a96e2cafcc9253fdcc55de3b
-  CapacitorPreferences: cca2021f386efb75947c850334447d9ff22b14f1
-  CapacitorScreenOrientation: 6c3c84223ea1dd44aaa7184e2b416dd1192270d0
-  CapacitorStatusBar: eca7bc2b58d9f886f1ef9edb66e57a9b29c121af
-  CordovaPlugins: a61491e3922eaaaffdc23bf1aac7f8eaf1b6c260
+  CapacitorCordova: 2aee6d52323c0facd43a01309af4a8c8e8366ef0
+  CapacitorHaptics: 180b7d3726681c916015a89d56ea460f03d4d6d5
+  CapacitorKeyboard: e83f70475eba1ad40d04ea1bc91789a844058d76
+  CapacitorPreferences: 6aa99da55e98b886ab131d439314ddcc98bf8d87
+  CapacitorScreenOrientation: f007d0f67a835ba4e12a89b96016cac07623b6bf
+  CapacitorStatusBar: da9e760f8be49337834d7ce459b560a6f1f71905
+  CordovaPlugins: 722c8aafe09a2ac40a701804d3fc6b227d5017b9
 
-PODFILE CHECKSUM: f88a9337418b1b54ddbcd885a77fb13efc0455af
+PODFILE CHECKSUM: f0c6ce8f8797c918e418247046901b5ee9a4cba3
 
 COCOAPODS: 1.17.0
