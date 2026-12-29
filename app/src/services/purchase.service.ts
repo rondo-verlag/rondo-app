@@ -1,12 +1,15 @@
 import 'cordova-plugin-purchase';
 import 'cordova-plugin-purchase/www/store';
 import { Capacitor } from "@capacitor/core";
-import AppState from "@/AppState";
+import { alertController } from "@ionic/vue";
+import AppState, { StoreStatus } from "@/AppState";
 
 const PRODUCT_ID = 'ch.rondo.songbookapp.fullversion';
 
 class purchaseService {
   private store: CdvPurchase.Store;
+  private receiptsReady = false;
+  private orderPlaced = false;
 
   constructor() {
     document.addEventListener('deviceready', this.initializeStore, false);
@@ -17,8 +20,11 @@ class purchaseService {
       this.store = CdvPurchase.store;
       this.store.verbosity = CdvPurchase.LogLevel.INFO;
 
-      this.store.error((err: unknown) => {
+      this.store.error((err: CdvPurchase.IError) => {
         AppState.addPurchaseLog('Store Error: ' + JSON.stringify(err));
+        if (!this.receiptsReady && [CdvPurchase.ErrorCode.SETUP, CdvPurchase.ErrorCode.STORE_BLOCKED].includes(Number(err.code))) {
+          AppState.setStoreStatus('unavailable');
+        }
       });
 
       this.registerProducts();
@@ -34,9 +40,13 @@ class purchaseService {
           AppState.addPurchaseLog('Store Updated');
           // Only read the known purchase state here. Restoring through the App Store
           // would show an Apple sign-in dialog on every app start.
-          this.restorePurchases();
+          this.updateStoreStatus();
+          if (!this.receiptsReady) {
+            AppState.setStoreStatus('unavailable');
+          }
         })
         .catch(err => {
+          AppState.setStoreStatus('unavailable');
           AppState.addPurchaseLog('Store Initialization Error: ' + JSON.stringify(err));
         });
     } else {
@@ -65,69 +75,170 @@ class purchaseService {
       AppState.addPurchaseLog('Transaction Approved: ' + transaction.products.map(p => p.id).join(', '));
       transaction.verify();
     });
+    this.store.when().receiptsReady(() => {
+      this.receiptsReady = true;
+      this.updateStoreStatus();
+    });
+    // Also called for pending purchases
+    this.store.when().receiptUpdated(() => this.updateStoreStatus());
   }
 
   private setupVerification() {
     this.store.when().verified((receipt) => {
       AppState.addPurchaseLog('Receipt Verified: ' + receipt.id);
-      // receipt.id is a transaction id, not a product id, so ask the store instead
-      if (this.store.owned(PRODUCT_ID)) {
-        AppState.setHasBought(true);
-      }
+      this.updateStoreStatus();
       receipt.finish();
     });
   }
 
   public buy() {
     // Skip the order if the store already knows about the purchase
-    this.restorePurchases();
+    this.updateStoreStatus();
+    if (AppState.hasBought) {
+      return;
+    }
+    // iOS does not tell the app about declined requests, so always allow another try there
+    if (AppState.storeStatus === 'pending' && Capacitor.getPlatform() === 'android') {
+      this.showPending();
+      return;
+    }
 
-    if (AppState.hasBought !== true) {
-      const product = this.store.get(PRODUCT_ID);
-      const offer = product?.getOffer();
-      if (offer) {
-        AppState.addPurchaseLog('Ordering Product: ' + PRODUCT_ID);
-        this.store.order(offer).then(() => {
-          AppState.addPurchaseLog('Order placed: ' + PRODUCT_ID);
-        }, (e: unknown) => {
-          //Purchase error
-          AppState.addPurchaseLog("Error on Buy: " + JSON.stringify(e));
-        });
+    const offer = this.store?.get(PRODUCT_ID)?.getOffer();
+    if (!offer) {
+      AppState.addPurchaseLog('No offer found for: ' + PRODUCT_ID);
+      this.showStoreUnavailable();
+      return;
+    }
+
+    AppState.addPurchaseLog('Ordering Product: ' + PRODUCT_ID);
+    this.orderPlaced = true;
+    this.store.order(offer).then((error) => {
+      if (error) {
+        this.handleOrderError(error);
       } else {
-        AppState.addPurchaseLog('No offer found for: ' + PRODUCT_ID);
+        // The result (bought or pending) arrives through updateStoreStatus()
+        AppState.addPurchaseLog('Order placed: ' + PRODUCT_ID);
       }
+    }, (e: unknown) => this.handleOrderError(e as CdvPurchase.IError));
+  }
+
+  private async handleOrderError(error: CdvPurchase.IError) {
+    this.orderPlaced = false;
+    AppState.addPurchaseLog('Error on Buy: ' + JSON.stringify(error));
+
+    // Number(): the code can arrive as a string from the native side
+    const code = Number(error?.code);
+    if (code === CdvPurchase.ErrorCode.PAYMENT_CANCELLED) {
+      return;
+    }
+    // Google Play: bought before, but not known to the app yet
+    if (error?.message?.includes('ITEM_ALREADY_OWNED')) {
+      await this.restore();
+      return;
+    }
+    if (code === CdvPurchase.ErrorCode.PAYMENT_NOT_ALLOWED) {
+      this.showAlert('Kauf nicht erlaubt', 'In-App-Käufe sind auf diesem Gerät nicht erlaubt. Bitte prüfe die Einschränkungen in den Einstellungen, zum Beispiel die Kindersicherung.');
+      return;
+    }
+    this.showAlert('Kauf nicht möglich', `Der Kauf konnte nicht abgeschlossen werden. Bitte prüfe deine Internetverbindung und deine Anmeldung im ${this.storeName} und versuche es noch einmal.`);
+  }
+
+  public async restore() {
+    if (!this.store || !this.receiptsReady) {
+      this.showStoreUnavailable();
+      return;
+    }
+
+    AppState.addPurchaseLog('Restoring purchases...');
+    let error: CdvPurchase.IError | undefined;
+    try {
+      error = await this.store.restorePurchases();
+    } catch (e) {
+      error = e as CdvPurchase.IError;
+    }
+    if (error) {
+      AppState.addPurchaseLog('Error restoring purchases: ' + JSON.stringify(error));
+    }
+
+    this.updateStoreStatus();
+    if (AppState.storeStatus === 'notOwned' && !error) {
+      // Restored purchases can arrive shortly after the restore has finished
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      this.updateStoreStatus();
+    }
+
+    if (AppState.storeStatus === 'owned') {
+      this.showAlert('Kauf wiederhergestellt', 'Die Vollversion ist freigeschaltet.');
+    } else if (AppState.storeStatus === 'pending') {
+      this.showPending();
+    } else if (!error) {
+      this.showAlert('Kein Kauf gefunden', `Für dein Konto wurde kein Kauf gefunden. Bitte prüfe, ob du im ${this.storeName} mit dem Konto angemeldet bist, mit dem du die Vollversion gekauft hast.`);
+    } else if (Number(error.code) !== CdvPurchase.ErrorCode.PAYMENT_CANCELLED) {
+      this.showAlert('Wiederherstellung nicht möglich', `Deine Käufe konnten nicht abgefragt werden. Bitte prüfe deine Internetverbindung und deine Anmeldung im ${this.storeName} und versuche es noch einmal.`);
     }
   }
 
-  public restore() {
-    this.restorePurchasesIOS();
-  }
-
-  private restorePurchasesIOS() {
-    AppState.addPurchaseLog('Restoring purchases (iOS)...');
-    this.store.restorePurchases()
-      .then(err => {
-        if (err) {
-          AppState.addPurchaseLog('Error restoring purchases: ' + JSON.stringify(err));
-        }
-        this.restorePurchases();
-      })
-      .catch(err => AppState.addPurchaseLog('Error restoring purchases: ' + JSON.stringify(err)));
-  }
-
-  public isBought(): boolean {
-    if (Capacitor.isNativePlatform() && this.store) {
-      return this.store.owned(PRODUCT_ID);
+  /** Reads the current state, e.g. after a refund or a declined payment */
+  public async refreshStatus() {
+    // Google Play answers silently, the App Store would show a sign-in dialog
+    if (this.receiptsReady && Capacitor.getPlatform() === 'android') {
+      await this.store.restorePurchases();
     }
-    return false;
+    this.updateStoreStatus();
   }
 
-  private restorePurchases() {
-    const owned = this.isBought();
-    AppState.addPurchaseLog('Premium already owned: ' + owned);
-    if (owned) {
-      AppState.setHasBought(true);
+  private updateStoreStatus() {
+    if (!this.store || !this.receiptsReady) {
+      return;
     }
+
+    const status = this.readStoreStatus();
+    if (status !== AppState.storeStatus) {
+      AppState.addPurchaseLog('Store Status: ' + status);
+      AppState.setStoreStatus(status);
+    }
+    if (status === 'owned') {
+      this.orderPlaced = false;
+      if (!AppState.hasBought) {
+        AppState.setHasBought(true);
+      }
+    } else if (status === 'pending' && this.orderPlaced) {
+      this.orderPlaced = false;
+      this.showPending();
+    }
+  }
+
+  private readStoreStatus(): StoreStatus {
+    const transactions = this.store.localTransactions.filter(t => t.products.some(p => p.id === PRODUCT_ID));
+    // store.owned() alone is not enough: on iOS it is also true for purchases that are not paid yet
+    const paid = transactions.some(t => !t.isPending &&
+      [CdvPurchase.TransactionState.APPROVED, CdvPurchase.TransactionState.FINISHED].includes(t.state));
+    if (paid && this.store.owned(PRODUCT_ID)) {
+      return 'owned';
+    }
+    // Google Play keeps the pending flag on declined payments, only the state changes
+    if (transactions.some(t => t.state !== CdvPurchase.TransactionState.CANCELLED &&
+      (t.isPending || t.state === CdvPurchase.TransactionState.PENDING))) {
+      return 'pending';
+    }
+    return 'notOwned';
+  }
+
+  private get storeName(): string {
+    return Capacitor.getPlatform() === 'ios' ? 'App Store' : 'Play Store';
+  }
+
+  private showPending() {
+    this.showAlert('Kauf ausstehend', 'Dein Kauf ist noch nicht bestätigt. Sobald die Zahlung bestätigt ist, wird die Vollversion automatisch freigeschaltet.');
+  }
+
+  private showStoreUnavailable() {
+    this.showAlert(`${this.storeName} nicht erreichbar`, `Bitte prüfe deine Internetverbindung und deine Anmeldung im ${this.storeName} und versuche es später noch einmal.`);
+  }
+
+  private async showAlert(header: string, message: string) {
+    const alert = await alertController.create({ header, message, buttons: ['OK'], cssClass: 'rondo-alert' });
+    await alert.present();
   }
 }
 
