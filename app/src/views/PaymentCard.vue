@@ -3,7 +3,7 @@
     <ion-header :translucent="true">
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-button @click="$router.back()" class="rondo-back-button">
+          <ion-button @click="$router.back()" class="rondo-back-button" aria-label="Zurück">
             <i class="icon rondo-icon-arrow"></i>
           </ion-button>
         </ion-buttons>
@@ -67,7 +67,6 @@ import {
 import { defineComponent } from "vue";
 import AppState from "@/AppState";
 import PurchaseService from "@/services/purchase.service";
-import BrowserLink from "@/views/BrowserLink.vue";
 
 export default defineComponent({
   name: "PaymentCard",

@@ -3,7 +3,7 @@
     <ion-header :translucent="true">
       <ion-toolbar>
         <ion-buttons slot="start">
-          <ion-button @click="$router.back()" class="rondo-back-button">
+          <ion-button @click="$router.back()" class="rondo-back-button" aria-label="Zurück">
             <i class="icon rondo-icon-arrow"></i>
           </ion-button>
         </ion-buttons>
