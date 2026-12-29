@@ -112,17 +112,18 @@ class purchaseService {
 
     AppState.addPurchaseLog('Ordering Product: ' + PRODUCT_ID);
     this.orderPlaced = true;
+    const wasPending = AppState.storeStatus === 'pending';
     this.store.order(offer).then((error) => {
       if (error) {
-        this.handleOrderError(error);
+        this.handleOrderError(error, wasPending);
       } else {
         // The result (bought or pending) arrives through updateStoreStatus()
         AppState.addPurchaseLog('Order placed: ' + PRODUCT_ID);
       }
-    }, (e: unknown) => this.handleOrderError(e as CdvPurchase.IError));
+    }, (e: unknown) => this.handleOrderError(e as CdvPurchase.IError, wasPending));
   }
 
-  private async handleOrderError(error: CdvPurchase.IError) {
+  private async handleOrderError(error: CdvPurchase.IError, wasPending: boolean) {
     this.orderPlaced = false;
     AppState.addPurchaseLog('Error on Buy: ' + JSON.stringify(error));
 
@@ -138,6 +139,10 @@ class purchaseService {
     }
     if (code === CdvPurchase.ErrorCode.PAYMENT_NOT_ALLOWED) {
       this.showAlert('Kauf nicht erlaubt', 'In-App-Käufe sind auf diesem Gerät nicht erlaubt. Bitte prüfe die Einschränkungen in den Einstellungen, zum Beispiel die Kindersicherung.');
+      return;
+    }
+    if (wasPending) {
+      this.showAlert('Kauf nicht möglich', 'Deine letzte Kaufanfrage ist noch offen oder wurde abgelehnt. Bitte warte auf die Bestätigung oder versuche es noch einmal.');
       return;
     }
     this.showAlert('Kauf nicht möglich', `Der Kauf konnte nicht abgeschlossen werden. Bitte prüfe deine Internetverbindung und deine Anmeldung im ${this.storeName} und versuche es noch einmal.`);
