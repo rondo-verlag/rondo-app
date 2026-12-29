@@ -6,12 +6,12 @@
           <label class="rondo-bar-search__input">
             <i class="icon rondo-icon-search placeholder-icon"></i>
             <input type="text" v-model="query" placeholder="Suchen..." id="song-search-input" autocomplete="off" autocapitalize="off" />
-            <span class="clear-search" v-if="query" @click="clearSearch()">
+            <span class="clear-search" role="button" aria-label="Suche löschen" v-if="query" @click="clearSearch()">
               <i class="icon rondo-icon-close-circle"></i>
             </span>
           </label>
           <div class="rondo-bar-search__logo">
-            <span class="about-icon" @click="$router.push('/menu')">
+            <span class="about-icon" role="button" aria-label="Menü" @click="$router.push('/menu')">
               <i class="rondo-icon-logo"></i>
             </span>
           </div>
@@ -77,6 +77,7 @@ const songFilter = (song: ISong, query: string): boolean => {
     !song.alternative && (song.interpret.toLowerCase().includes(query.toLowerCase())) ||
     !song.alternative && song.pageRondo2017 == parseInt(query) ||
     !song.alternative && song.pageRondo2021 == parseInt(query) ||
+    !song.alternative && song.pageRondo2024 == parseInt(query) ||
     !song.alternative && song.pageRondoRed == parseInt(query) ||
     !song.alternative && song.pageRondoBlue == parseInt(query) ||
     !song.alternative && song.pageRondoGreen == parseInt(query));
