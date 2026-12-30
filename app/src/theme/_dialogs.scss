@@ -1,0 +1,13 @@
+// The default text is gray on black and hard to read
+ion-alert.rondo-alert {
+  --background: var(--rondo-dialog-bg);
+}
+
+ion-alert.rondo-alert .alert-message {
+  color: var(--rondo-text);
+}
+
+ion-alert.rondo-alert .alert-button {
+  color: var(--rondo-accent);
+  font-weight: bold;
+}

@@ -1,0 +1,79 @@
+// All colors and sizes of the Rondo design. Change them here, not in the components.
+//
+// The class "ion-palette-dark" on <html> selects the dark mode, see index.html. Without it the app is light.
+// Every color that differs between the modes needs a value in both blocks.
+
+:root {
+  // Same in both modes
+  --rondo-accent: darkorange;
+  --rondo-on-accent: white;
+  --rondo-paper: white; // sheet music and logo
+  --rondo-radius: 5px;
+  --rondo-radius-card: 12px;
+
+  // Editions of the song book
+  --rondo-edition-red: red;
+  --rondo-edition-blue: #09f;
+  --rondo-edition-orange: darkorange;
+  --rondo-edition-pink: #c74375;
+}
+
+// Light mode
+:root {
+  color-scheme: light;
+
+  // Text
+  --rondo-text: black;
+  --rondo-text-placeholder: #777;
+  --rondo-text-comment: #666;
+  --rondo-text-dimmed: #777;
+  --rondo-text-muted: #666;
+  --rondo-text-disabled: #999;
+  --rondo-text-legal: #777;
+
+  // Surfaces
+  --rondo-background: white;
+  --rondo-dialog-bg: white;
+  --rondo-search-bg: #eaeaea;
+  --rondo-card-bg: #f5f5f7;
+  --rondo-card-border: #e0e0e0;
+  --rondo-input-bg: white;
+  --rondo-divider: #ccc;
+
+  // States
+  --rondo-success: #2e7d32;
+  --rondo-error: #c62828;
+
+  --rondo-edition-green: #1b8a1b;
+  --rondo-edition-yellow: #c88a00;
+}
+
+// Dark mode
+.ion-palette-dark {
+  color-scheme: dark;
+
+  // Text
+  --rondo-text: white;
+  --rondo-text-placeholder: #ccc;
+  --rondo-text-comment: #bbb;
+  --rondo-text-dimmed: #999;
+  --rondo-text-muted: #888;
+  --rondo-text-disabled: #555;
+  --rondo-text-legal: #444;
+
+  // Surfaces
+  --rondo-background: black;
+  --rondo-dialog-bg: #2a2a2a;
+  --rondo-search-bg: #4a4a4a;
+  --rondo-card-bg: #1c1c1e;
+  --rondo-card-border: #2c2c2e;
+  --rondo-input-bg: #2c2c2e;
+  --rondo-divider: #555;
+
+  // States
+  --rondo-success: #4caf50;
+  --rondo-error: #ff6b6b;
+
+  --rondo-edition-green: #9f9;
+  --rondo-edition-yellow: #ffeb00;
+}

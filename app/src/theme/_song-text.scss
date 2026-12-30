@@ -1,0 +1,152 @@
+// Song text with chords
+
+.orientation--landscape .ion-padding {
+  padding-left: 50px;
+  padding-right: 50px;
+}
+
+.songtext {
+  .page-numbers {
+    line-height: 32px;
+    font-size: 110%;
+    color: var(--rondo-text);
+
+    span {
+      margin: 0 !important;
+    }
+
+    .rondo-red {
+      color: var(--rondo-edition-red);
+    }
+
+    .rondo-blue {
+      color: var(--rondo-edition-blue);
+    }
+
+    .rondo-green {
+      color: var(--rondo-edition-green);
+    }
+
+    .rondo-orange {
+      color: var(--rondo-edition-orange);
+    }
+
+    .rondo-yellow {
+      color: var(--rondo-edition-yellow);
+    }
+
+    .rondo-pink {
+      color: var(--rondo-edition-pink);
+    }
+  }
+
+  .rondo-play-button {
+    text-align: right;
+    margin-top: -6px;
+
+    i {
+      font-size: 28px;
+    }
+  }
+
+  .song-html {
+    margin-top: 16px;
+    font-size: 1.3em;
+    letter-spacing: 1px;
+
+    .line {
+      line-height: 2.2em;
+
+      .word {
+        float: left;
+        height: 1.5em;
+      }
+
+      .bl {
+        float: left;
+        height: 1.5em;
+      }
+    }
+
+    .chord,
+    .empty-chord {
+      height: 0;
+      overflow: hidden;
+      display: block;
+      width: 0;
+      white-space: nowrap;
+    }
+
+    .chord ~ .empty-chord {
+      display: none;
+    }
+
+    .paragraph {
+      padding-bottom: 2.5em;
+      overflow: hidden;
+    }
+
+    .p_chorus {
+      font-style: italic;
+    }
+
+    .comment {
+      white-space: pre;
+      color: var(--rondo-text-comment);
+    }
+  }
+
+  .copyright {
+    font-size: 60%;
+    color: var(--rondo-text-legal);
+    white-space: pre-wrap;
+  }
+
+  .report-error-link {
+    color: var(--rondo-text-legal);
+
+    a {
+      color: var(--rondo-text-legal);
+      text-decoration: none;
+      font-size: 60%;
+    }
+  }
+}
+
+.rondo-show-chords {
+  .songtext {
+    .chord,
+    .empty-chord {
+      height: 1.2em;
+      overflow: visible;
+      width: auto;
+    }
+
+    .chord {
+      padding-right: 5px;
+    }
+
+    .chord span+span {
+      padding-left: 8px;
+    }
+
+    .song-html {
+      color: var(--rondo-text-dimmed);
+
+      .line{
+        .word,
+        .bl {
+          height: 2.5em;
+        }
+      }
+
+      .chord {
+        color: var(--rondo-text);
+      }
+
+      .paragraph {
+        padding-bottom: 3.5em;
+      }
+    }
+  }
+}
