@@ -149,6 +149,7 @@ export default defineComponent({
     windowWidth: number;
     orientation: 'portrait' | 'landscape';
     swiperKey: number;
+    removeListeners: () => void;
   } {
     return {
       swiperInstance: null,
@@ -167,12 +168,10 @@ export default defineComponent({
       windowWidth: 0,
       orientation: 'portrait',
       swiperKey: 0,
+      removeListeners: () => {},
     };
   },
   setup() {
-    useBackButton(10, () => {
-      console.log('Suppress default back button event');
-    });
     return {
       VirtualModule
     };
@@ -206,23 +205,30 @@ export default defineComponent({
       this.swiperInstance.slideTo(this.initialIndex, 0);
     }
 
-    App.addListener('backButton', async () => {
+    // Replaces the default of Ionic, which would always leave the song
+    const backButton = useBackButton(10, () => {
       this.goBack();
     });
 
     // stop song if user closes app
-    App.addListener('appStateChange', ({ isActive }) => {
+    const appState = App.addListener('appStateChange', ({ isActive }) => {
       if (!isActive) {
         this.stopSong();
         this.stopChords();
-        App.removeAllListeners();
       }
     });
 
     // handle screen rotations
-    ScreenOrientation.addListener('screenOrientationChange', (orientation) => {
+    const screenOrientation = ScreenOrientation.addListener('screenOrientationChange', (orientation) => {
       this.orientationChanged(orientation.type);
     });
+
+    // Only remove our own listeners: Ionic needs its own one for the back button on the other pages
+    this.removeListeners = () => {
+      backButton.unregister();
+      appState.then((listener) => listener.remove());
+      screenOrientation.then((listener) => listener.remove());
+    };
     window.addEventListener('keydown', this.handleSongtextArrowScroll);
     this.orientationChanged();
   },
@@ -238,7 +244,7 @@ export default defineComponent({
     this.stopChords();
     this.exitFullscreen();
     window.removeEventListener('keydown', this.handleSongtextArrowScroll);
-    ScreenOrientation.removeAllListeners();
+    this.removeListeners();
   },
   methods: {
     handleSongtextArrowScroll: function(event: KeyboardEvent) {
@@ -299,9 +305,12 @@ export default defineComponent({
             document.body.classList.toggle('rondo-show-chords');
         }
     },
-    goBack: async function () {
+    goBack: function () {
+        if (this.$route.name !== 'Song') {
+            // already leaving, e.g. after a second press
+            return;
+        }
         if (this.section === 'text') {
-            await App.removeAllListeners();
             this.$router.back();
         } else {
             this.section = 'text';

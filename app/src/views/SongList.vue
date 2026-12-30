@@ -59,10 +59,10 @@ import {
   IonList,
   IonListHeader,
   IonPage,
-  IonToolbar
+  IonToolbar,
+  useBackButton
 } from '@ionic/vue';
 import { defineComponent } from 'vue';
-import { App } from "@capacitor/app";
 
 import songdata from '@/services/songdata';
 import ISong from "@/interfaces/ISong";
@@ -97,6 +97,7 @@ export default defineComponent({
   data() {
     return {
       query: '',
+      removeBackButton: () => {},
     };
   },
   computed: {
@@ -123,10 +124,13 @@ export default defineComponent({
     },
   },
   ionViewDidEnter() {
-    App.addListener('backButton', () => {
+    this.removeBackButton = useBackButton(10, () => {
       this.query = '';
       document.getElementById('song-search-input').blur();
-    });
+    }).unregister;
+  },
+  ionViewWillLeave() {
+    this.removeBackButton();
   },
   methods: {
     clearSearch() {
