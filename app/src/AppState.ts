@@ -11,6 +11,8 @@ export type StoreStatus = 'checking' | 'unavailable' | 'notOwned' | 'pending' | 
 const state = reactive({
   hasBought: false,
   storeStatus: 'checking' as StoreStatus,
+  // Formatted by the store, e.g. "CHF 5.00". Empty until the store has answered.
+  price: '',
   purchaseLogs: [] as string[],
   scrollSpeed: DEFAULT_SCROLL_SPEED,
   setHasBought: (val: boolean) => {
@@ -20,6 +22,9 @@ const state = reactive({
   },
   setStoreStatus: (val: StoreStatus) => {
     state.storeStatus = val;
+  },
+  setPrice: (val: string) => {
+    state.price = val;
   },
   addPurchaseLog: (log: string) => {
     const timestamp = new Date().toISOString().substring(11, 19);

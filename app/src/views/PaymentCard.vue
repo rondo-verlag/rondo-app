@@ -18,7 +18,7 @@
           <br />
           In der kostenlosen Version sind nur lizenzfreie Lieder enthalten. Lizenzpflichtige Lieder können via In-App-Kauf dazugekauft werden.<br />
           <br />
-          <span @click="buyFullversion()" class="rondo-buy-button">Vollversion kaufen für 5.-</span><br>
+          <span @click="buyFullversion()" class="rondo-buy-button">Vollversion kaufen{{ price ? ` für ${price}` : '' }}</span><br>
           oder <a @click="restorePurchases()">Kauf wiederherstellen</a><br><br>
         </div>
         <div v-else>
@@ -100,6 +100,9 @@ export default defineComponent({
       set(val: boolean): void {
         AppState.setHasBought(val);
       }
+    },
+    price(): string {
+      return AppState.price;
     },
     showStoreStatus(): boolean {
       // On iOS the purchase plugin no longer knows finished purchases after a restart

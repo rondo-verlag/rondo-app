@@ -71,6 +71,11 @@ class purchaseService {
   }
 
   private registerListeners() {
+    this.store.when().productUpdated((product) => {
+      if (product.id === PRODUCT_ID) {
+        AppState.setPrice(product.pricing?.price ?? '');
+      }
+    });
     this.store.when().approved((transaction) => {
       AppState.addPurchaseLog('Transaction Approved: ' + transaction.products.map(p => p.id).join(', '));
       transaction.verify();
