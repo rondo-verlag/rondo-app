@@ -69,6 +69,22 @@
           </div>
         </div>
 
+        <template v-if="isDebug">
+          <br />
+          <br />
+
+          <div class="menu-list">
+            <div class="menu-item" @click="$router.push('/debug')">
+              <span class="menu-item__label">Debugging</span>
+              <span class="menu-item__chevron">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </template>
+
         <div class="menu-footer">
           <p class="copyright">&copy; Zürich 1992 - 2024 Verein Rondo Verlag. Alle Rechte vorbehalten.</p>
           <p class="version" v-if="appVersion">APP Version {{ appVersion }}</p>
@@ -89,6 +105,7 @@ import {
   IonPage,
   IonToolbar,
 } from '@ionic/vue';
+import { Capacitor } from '@capacitor/core';
 import { defineComponent } from 'vue';
 
 export default defineComponent({
@@ -102,6 +119,11 @@ export default defineComponent({
     IonToolbar,
   },
   inject: ['appVersion'],
+  computed: {
+    isDebug(): boolean {
+      return !!Capacitor.DEBUG;
+    },
+  },
 });
 </script>
 

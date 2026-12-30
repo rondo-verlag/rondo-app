@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import { RouteRecordRaw } from 'vue-router';
+import { Capacitor } from '@capacitor/core';
 import SongList from "@/views/SongList.vue";
 import AboutCard from "@/views/AboutCard.vue";
 import SongCard from "@/views/SongCard.vue";
@@ -43,6 +44,22 @@ const routes: Array<RouteRecordRaw> = [
     component: AboutCard
   }
 ];
+
+// Set by the native app, only true in debug builds
+if (Capacitor.DEBUG) {
+  routes.push(
+    {
+      path: '/debug',
+      name: 'DebugData',
+      component: () => import('@/views/DebugData.vue')
+    },
+    {
+      path: '/debug/chords',
+      name: 'DebugChords',
+      component: () => import('@/views/DebugChords.vue')
+    }
+  );
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
