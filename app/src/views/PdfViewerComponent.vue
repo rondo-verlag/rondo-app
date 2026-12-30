@@ -226,7 +226,7 @@ export default defineComponent({
 <style scoped>
 .pdf-viewer {
   width: 100%;
-  background: white;
+  background: var(--rondo-paper);
   overflow-x: hidden;
   overflow-y: visible;
   touch-action: pan-y;

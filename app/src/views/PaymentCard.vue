@@ -131,17 +131,17 @@ export default defineComponent({
 
 <style scoped lang="scss">
 .rondo-buy-button {
-  background: darkorange;
-  color: white;
+  background: var(--rondo-accent);
+  color: var(--rondo-on-accent);
   padding: 12px;
-  border-radius: 5px;
+  border-radius: var(--rondo-radius);
   display: inline-block;
   margin: 12px 0;
   font-weight: bold;
 }
 
 a {
-  color: darkorange;
+  color: var(--rondo-accent);
   text-decoration: none;
 }
 
@@ -150,12 +150,12 @@ a {
   margin-bottom: 20px;
   padding-left: 10px;
   padding-bottom: 10px;
-  border: 1px solid darkorange;
+  border: 1px solid var(--rondo-accent);
 }
 
 .purchase-logs-container {
   margin-top: 15px;
-  border-top: 1px dashed #ccc;
+  border-top: 1px dashed var(--rondo-text-placeholder);
 }
 
 .logs-header {

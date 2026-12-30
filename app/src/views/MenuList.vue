@@ -129,7 +129,7 @@ export default defineComponent({
 
 <style scoped lang="scss">
 .menu-header-banner {
-  background: #ffffff;
+  background: var(--rondo-paper);
 
   .menu-header-img {
     width: 100%;
@@ -165,7 +165,7 @@ export default defineComponent({
     background-color: var(--rondo-menu-item-hover);
 
     .menu-item__chevron svg {
-      color: darkorange;
+      color: var(--rondo-accent);
       transform: translateX(2px);
     }
   }
@@ -175,7 +175,7 @@ export default defineComponent({
       background-color: var(--rondo-menu-item-hover);
 
       .menu-item__chevron svg {
-        color: darkorange;
+        color: var(--rondo-accent);
       }
     }
   }

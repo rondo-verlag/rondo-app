@@ -83,7 +83,7 @@ const scrollSpeed = computed({
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.8px;
-    color: var(--rondo-menu-footer-text, #888888);
+    color: var(--rondo-text-muted);
     margin-bottom: 12px;
   }
 }
@@ -98,15 +98,15 @@ const scrollSpeed = computed({
   display: flex;
   align-items: center;
   gap: 16px;
-  background: var(--rondo-menu-card-bg, #1c1c1e);
-  border: 1px solid var(--rondo-menu-card-border, #2c2c2e);
-  border-radius: 12px;
+  background: var(--rondo-card-bg);
+  border: 1px solid var(--rondo-card-border);
+  border-radius: var(--rondo-radius-card);
   padding: 10px 16px;
 }
 
 .speed-slider {
   flex: 1;
-  accent-color: darkorange;
+  accent-color: var(--rondo-accent);
   cursor: pointer;
   height: 6px;
 }
@@ -118,14 +118,14 @@ const scrollSpeed = computed({
   font-weight: 600;
   text-align: center;
   border-radius: 8px;
-  border: 1px solid var(--rondo-menu-card-border, #2c2c2e);
-  background: var(--rondo-card-bg, #2c2c2e);
-  color: var(--rondo-menu-item-text, #ffffff);
+  border: 1px solid var(--rondo-card-border);
+  background: var(--rondo-input-bg);
+  color: var(--rondo-text);
   outline: none;
   -moz-appearance: textfield;
 
   &:focus {
-    border-color: darkorange;
+    border-color: var(--rondo-accent);
   }
 
   &::-webkit-outer-spin-button,
@@ -139,7 +139,7 @@ const scrollSpeed = computed({
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: var(--rondo-menu-footer-text, #888888);
+  color: var(--rondo-text-muted);
   margin-top: 6px;
   padding: 0 4px;
 }

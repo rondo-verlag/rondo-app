@@ -126,7 +126,7 @@ export default defineComponent({
   align-items: center;
   gap: 16px;
   padding: 8px;
-  border-top: 1px solid #555;
+  border-top: 1px solid var(--rondo-divider);
 
   i {
     flex: none;
@@ -137,7 +137,7 @@ export default defineComponent({
 }
 
 .debug-chord--playing {
-  outline: 2px solid darkorange;
+  outline: 2px solid var(--rondo-accent);
 }
 
 .debug-songs {
@@ -145,10 +145,10 @@ export default defineComponent({
 }
 
 .debug-ok {
-  color: #4caf50;
+  color: var(--rondo-success);
 }
 
 .debug-missing {
-  color: #ff6b6b;
+  color: var(--rondo-error);
 }
 </style>

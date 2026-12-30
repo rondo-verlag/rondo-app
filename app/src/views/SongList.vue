@@ -159,14 +159,14 @@ export default defineComponent({
   }
 
   label {
-    background: #4A4A4A;
+    background: var(--rondo-search-bg);
     border: 0;
     height: 32px;
     display: inline-block;
-    border-radius: 5px;
+    border-radius: var(--rondo-radius);
 
     .placeholder-icon {
-      color: #CCC !important;
+      color: var(--rondo-text-placeholder) !important;
       font-size: 140%;
       position: absolute;
       margin-top: 5px;
@@ -178,7 +178,7 @@ export default defineComponent({
     }
 
     input {
-      color: #FFF;
+      color: var(--rondo-text);
       letter-spacing: initial;
       width: 100%;
       padding: 5px;
@@ -193,7 +193,7 @@ export default defineComponent({
     }
 
     input::-webkit-input-placeholder {
-      color: #CCC;
+      color: var(--rondo-text-placeholder);
       font-size: 16px;
     }
   }
@@ -211,7 +211,7 @@ export default defineComponent({
     padding-left: 10px;
 
     i {
-      color: #CCC !important;
+      color: var(--rondo-text-placeholder) !important;
     }
   }
 
@@ -220,7 +220,7 @@ export default defineComponent({
     padding-left: 10px;
     padding-right: 12px;
     margin-right: -12px;
-    color: white;
+    color: var(--rondo-text);
     position: relative;
     top: 2px;
 
@@ -268,17 +268,17 @@ export default defineComponent({
 
 .rondo-list--not-available {
   ion-list-header {
-    color: white;
+    color: var(--rondo-text);
 
     a {
-      color: darkorange;
+      color: var(--rondo-accent);
       text-decoration: none;
     }
   }
 
   .alt-title,
   .main-title {
-    color: #555;
+    color: var(--rondo-text-disabled);
   }
 }
 </style>

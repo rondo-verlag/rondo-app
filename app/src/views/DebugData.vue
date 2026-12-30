@@ -123,10 +123,10 @@ td {
 }
 
 .debug-button {
-  background: darkorange;
+  background: var(--rondo-accent);
   color: black;
   padding: 12px;
-  border-radius: 5px;
+  border-radius: var(--rondo-radius);
   font-size: 16px;
   font-weight: bold;
 }
@@ -138,7 +138,7 @@ td {
 
 .debug-song {
   padding: 10px 0;
-  border-top: 1px solid #555;
+  border-top: 1px solid var(--rondo-divider);
 
   span {
     margin-right: 12px;
@@ -146,10 +146,10 @@ td {
 }
 
 .debug-ok {
-  color: #4caf50;
+  color: var(--rondo-success);
 }
 
 .debug-missing {
-  color: #ff6b6b;
+  color: var(--rondo-error);
 }
 </style>
