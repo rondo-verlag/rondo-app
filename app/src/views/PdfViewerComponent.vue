@@ -6,10 +6,23 @@
 
 <script lang="ts">
 import { defineComponent, onMounted, onUnmounted, ref, computed, nextTick, watch } from 'vue';
-import { getDocument, type PDFDocumentProxy, GlobalWorkerOptions } from 'pdfjs-dist';
+import {
+  getDocument, GlobalWorkerOptions, RenderingCancelledException,
+  type PDFDocumentProxy, type PDFPageProxy, type RenderTask
+} from 'pdfjs-dist';
 import PdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?worker';
 
 GlobalWorkerOptions.workerPort = new PdfjsWorker();
+
+// Larger canvases stay empty on older iOS versions
+const MAX_CANVAS_PIXELS = 16777216;
+
+interface PageSlot {
+  el: HTMLDivElement;
+  page: PDFPageProxy;
+  // Set while the page is being drawn or is already drawn
+  task: RenderTask | null;
+}
 
 export default defineComponent({
   name: 'PdfViewer',
@@ -39,42 +52,80 @@ export default defineComponent({
     // --- Rendering ---
 
     let currentPdf: PDFDocumentProxy | null = null;
-    let renderGen = 0;
+    let slots: PageSlot[] = [];
+    let observer: IntersectionObserver | null = null;
+    let loadGen = 0;
 
-    const renderPage = async (pdf: PDFDocumentProxy, num: number, cw: number, dpr: number) => {
-      const page = await pdf.getPage(num);
-      const base = page.getViewport({ scale: 1 });
-      const viewport = page.getViewport({ scale: (cw || base.width) / base.width * dpr * 2 });
+    const drawPage = async (slot: PageSlot) => {
+      slot.task?.cancel();
+      const base = slot.page.getViewport({ scale: 1 });
+      // Twice the screen resolution, so that the notes stay sharp when zooming in
+      const wanted = (container.value?.clientWidth || base.width) / base.width * (window.devicePixelRatio || 1) * 2;
+      const viewport = slot.page.getViewport({
+        scale: Math.min(wanted, Math.sqrt(MAX_CANVAS_PIXELS / (base.width * base.height))),
+      });
       const canvas = document.createElement('canvas');
       canvas.width  = Math.floor(viewport.width);
       canvas.height = Math.floor(viewport.height);
-      canvas.style.cssText = 'display:block;width:100%;height:auto';
-      await page.render({ canvasContext: canvas.getContext('2d')!, viewport, canvas }).promise;
-      return canvas;
+      canvas.style.cssText = 'display:block;width:100%;height:100%';
+      const task = slot.page.render({ canvasContext: canvas.getContext('2d')!, viewport, canvas });
+      slot.task = task;
+      try {
+        await task.promise;
+      } catch (e) {
+        if (e instanceof RenderingCancelledException) return;
+        throw e;
+      }
+      if (slot.task === task) slot.el.replaceChildren(canvas);
     };
 
-    const renderPdf = async () => {
-      if (!props.src || !inner.value) return;
-      const gen = ++renderGen;
-      const pdf = await getDocument({ url: props.src }).promise;
-      if (gen !== renderGen) { pdf.loadingTask.destroy(); return; }
+    const clearPage = (slot: PageSlot) => {
+      slot.task?.cancel();
+      slot.task = null;
+      const canvas = slot.el.querySelector('canvas');
+      // Frees the memory at once instead of with the next garbage collection
+      if (canvas) canvas.width = canvas.height = 0;
+      slot.el.replaceChildren();
+    };
 
-      const cw  = container.value?.clientWidth ?? 0;
-      const dpr = window.devicePixelRatio || 1;
-      const canvases = await Promise.all(
-        Array.from({ length: pdf.numPages }, (_, i) => renderPage(pdf, i + 1, cw, dpr))
-      );
-      if (gen !== renderGen || !inner.value) { pdf.loadingTask.destroy(); return; }
-
-      const frag = document.createDocumentFragment();
-      canvases.forEach(c => frag.appendChild(c));
+    const closePdf = () => {
+      observer?.disconnect();
+      slots.forEach(clearPage);
+      slots = [];
       currentPdf?.loadingTask.destroy();
-      currentPdf = pdf;
-      inner.value.innerHTML = '';
-      inner.value.appendChild(frag);
+      currentPdf = null;
+    };
 
+    const updateHeight = () => { naturalHeight.value = inner.value?.scrollHeight ?? 0; };
+
+    const loadPdf = async () => {
+      if (!props.src || !inner.value) return;
+      const gen = ++loadGen;
+      const pdf = await getDocument({ url: props.src }).promise;
+      const pages = await Promise.all(Array.from({ length: pdf.numPages }, (_, i) => pdf.getPage(i + 1)));
+      const scrollElement = await container.value?.closest('ion-content')?.getScrollElement();
+      if (gen !== loadGen || !inner.value) { pdf.loadingTask.destroy(); return; }
+
+      closePdf();
+      currentPdf = pdf;
+      // Empty boxes with the size of the pages, drawn when they come close to the screen
+      slots = pages.map((page): PageSlot => {
+        const { width, height } = page.getViewport({ scale: 1 });
+        const el = document.createElement('div');
+        el.style.aspectRatio = `${width} / ${height}`;
+        return { el, page, task: null };
+      });
+      inner.value.replaceChildren(...slots.map((slot) => slot.el));
       await nextTick();
-      naturalHeight.value = inner.value?.scrollHeight ?? 0;
+      updateHeight();
+
+      observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        const slot = slots.find(({ el }) => el === entry.target);
+        if (!slot) return;
+        if (!entry.isIntersecting) clearPage(slot);
+        else if (!slot.task) drawPage(slot);
+      }), { root: scrollElement ?? null, rootMargin: '50% 0px' });
+      slots.forEach(({ el }) => observer.observe(el));
     };
 
     // --- Touch ---
@@ -139,26 +190,32 @@ export default defineComponent({
       if (w === lastW) return;
       lastW = w;
       if (resizeTimer) clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(async () => { zoom.value = 1; panX.value = 0; await renderPdf(); }, 150);
+      resizeTimer = setTimeout(() => {
+        zoom.value = 1; panX.value = 0;
+        updateHeight();
+        // The old drawing stays visible until the new one is ready
+        slots.filter((slot) => slot.task).forEach(drawPage);
+      }, 150);
     });
 
     onMounted(async () => {
-      await renderPdf();
-      lastW = container.value?.clientWidth ?? 0;
-      ro.observe(container.value!);
       const el = container.value!;
+      lastW = el.clientWidth;
+      ro.observe(el);
       el.addEventListener('touchstart', onTouchStart, { passive: false });
       el.addEventListener('touchmove',  onTouchMove,  { passive: false });
       el.addEventListener('touchend',   onTouchEnd,   { passive: true  });
+      await loadPdf();
     });
 
     onUnmounted(() => {
       ro.disconnect();
       if (resizeTimer) clearTimeout(resizeTimer);
-      currentPdf?.loadingTask.destroy();
+      loadGen++;
+      closePdf();
     });
 
-    watch(() => props.src, async () => { zoom.value = 1; panX.value = 0; await renderPdf(); });
+    watch(() => props.src, async () => { zoom.value = 1; panX.value = 0; await loadPdf(); });
 
     return { container, inner, viewerStyle, innerStyle };
   }
