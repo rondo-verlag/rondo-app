@@ -32,8 +32,8 @@
           <div class="localState">
             <b>Lokaler Kaufstatus: </b> {{ hasBought ? "Gekauft" : "Nicht Gekauft" }}
           </div>
-          <div class="localState">
-            <b>{{ storeName }} Kaufstatus: </b> {{ storeStatusText }}
+          <div v-if="showStoreStatus" class="localState">
+            <b>Play Store Kaufstatus: </b> {{ storeStatusText }}
           </div>
 
           <div v-if="purchaseLogs.length > 0" class="purchase-logs-container">
@@ -101,8 +101,9 @@ export default defineComponent({
         AppState.setHasBought(val);
       }
     },
-    storeName(): string {
-      return Capacitor.getPlatform() === "ios" ? "App Store" : "Play Store";
+    showStoreStatus(): boolean {
+      // On iOS the purchase plugin no longer knows finished purchases after a restart
+      return Capacitor.getPlatform() === "android";
     },
     storeStatusText(): string {
       return STORE_STATUS_TEXTS[AppState.storeStatus];
