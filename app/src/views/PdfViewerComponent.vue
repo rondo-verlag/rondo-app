@@ -6,11 +6,12 @@
 
 <script lang="ts">
 import { defineComponent, onMounted, onUnmounted, ref, computed, nextTick, watch } from 'vue';
+// The legacy build also runs in older web views. With the normal one, fonts fail to load there and chord names are wrong.
 import {
   getDocument, GlobalWorkerOptions, RenderingCancelledException,
   type PDFDocumentProxy, type PDFPageProxy, type RenderTask
-} from 'pdfjs-dist';
-import PdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?worker';
+} from 'pdfjs-dist/legacy/build/pdf.mjs';
+import PdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker';
 
 GlobalWorkerOptions.workerPort = new PdfjsWorker();
 
