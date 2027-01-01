@@ -141,9 +141,10 @@ export default defineComponent({
 }
 
 .menu-list {
-  background: var(--rondo-menu-card-bg);
-  border-radius: 12px;
-  border: 1px solid var(--rondo-menu-card-border);
+  background: var(--rondo-card-bg);
+  border-radius: var(--rondo-radius-card);
+  overflow: hidden;
+  border: 1px solid var(--rondo-card-border);
 }
 
 .menu-item {
@@ -154,7 +155,7 @@ export default defineComponent({
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  border-bottom: 1px solid var(--rondo-menu-item-border);
+  border-bottom: 1px solid var(--rondo-card-border);
   transition: background-color 0.15s ease;
 
   &:last-child {
@@ -162,7 +163,7 @@ export default defineComponent({
   }
 
   &:active {
-    background-color: var(--rondo-menu-item-hover);
+    background-color: var(--rondo-card-bg-active);
 
     .menu-item__chevron svg {
       color: var(--rondo-accent);
@@ -172,7 +173,7 @@ export default defineComponent({
 
   @media (hover: hover) {
     &:hover {
-      background-color: var(--rondo-menu-item-hover);
+      background-color: var(--rondo-card-bg-active);
 
       .menu-item__chevron svg {
         color: var(--rondo-accent);
@@ -183,7 +184,7 @@ export default defineComponent({
   .menu-item__label {
     font-size: 16px;
     font-weight: 600;
-    color: var(--rondo-menu-item-text);
+    color: var(--rondo-text);
     letter-spacing: 0.5px;
     flex: 1;
     margin: 0;
@@ -192,7 +193,6 @@ export default defineComponent({
   .menu-item__chevron {
     display: flex;
     align-items: center;
-    color: var(--rondo-menu-chevron);
     margin-left: 12px;
 
     svg {
@@ -206,7 +206,6 @@ export default defineComponent({
 .menu-footer {
   margin-top: 36px;
   text-align: center;
-  color: var(--rondo-menu-footer-text);
   font-size: 12px;
   line-height: 1.6;
   padding: 0 12px;
@@ -217,7 +216,6 @@ export default defineComponent({
 
   .version {
     margin: 0;
-    color: var(--rondo-menu-version-text);
     font-size: 11px;
     font-family: monospace, sans-serif;
   }
