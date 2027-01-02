@@ -58,10 +58,9 @@ function readChords(): ChordInfo[] {
     }
   });
   songdata.list.forEach((song) => song.chords.forEach((name) => {
-    if (!chords.has(name)) {
-      chords.set(name, { name, hasFile: false, songs: [] });
-    }
-    chords.get(name).songs.push(song.title);
+    const chord = chords.get(name) ?? { name, hasFile: false, songs: [] };
+    chord.songs.push(song.title);
+    chords.set(name, chord);
   }));
   // Missing sounds first, then by name
   return [...chords.values()].sort((a, b) => Number(a.hasFile) - Number(b.hasFile) || a.name.localeCompare(b.name));
@@ -98,7 +97,7 @@ export default defineComponent({
       this.stop();
       this.failed = this.failed.filter((entry) => entry !== name);
       this.playing = name;
-      // Same path as in SongCard
+      // Same path as in ChordService
       this.audio = new Audio('assets/songdata/mp3-chords/' + name + '.mp3');
       this.audio.onended = () => this.stop();
       this.audio.onerror = () => {

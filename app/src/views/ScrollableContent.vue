@@ -20,6 +20,13 @@ export default defineComponent({
       lastScrollPosition: -1
     };
   },
+  watch: {
+    autoScrolling() {
+      // The event of the last automatic step arrives after autoscroll has
+      // stopped and must not be mistaken for a manual scroll-down either
+      this.lastScrollPosition = this.getScrollPosition();
+    }
+  },
   methods: {
     addScrollHandler() {
       const element = this.$refs.scrollElement as HTMLDivElement;

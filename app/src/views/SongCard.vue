@@ -8,7 +8,7 @@
           </ion-button>
         </ion-buttons>
         <ion-buttons slot="end" class="rondo-header-buttons-right" v-if="section === 'text'">
-          <ion-button ion-button :href="currentSong.links.youtube" v-if="currentSong && currentSong?.links?.youtube" aria-label="Auf YouTube ansehen">
+          <ion-button ion-button :href="currentSong.links.youtube" v-if="currentSong?.links?.youtube" aria-label="Auf YouTube ansehen">
             <i class="icon rondo-icon-youtube"></i>
           </ion-button>
           <ion-button ion-button @click="toggleChords()" aria-label="Akkorde ein- oder ausblenden">
@@ -33,40 +33,15 @@
     </ion-header>
 
     <ion-content :fullscreen="true" v-show="section === 'text'">
-      <div class="content-wrapper" :class="'orientation--' + orientation">
-        <!-- @vue-expect-error swiper-vue's PropType typing for `virtual` incorrectly resolves to `undefined` -->
-        <swiper
-          v-if="songs.length > 0"
-          :key="swiperKey"
-          :modules="[VirtualModule]"
-          :slides-per-view="1"
-          :space-between="0"
-          :initial-slide="initialIndex"
-          @slide-change="slideChanged"
-          @swiper="setSwiperInstance"
-          :width="windowWidth"
-          :virtual="true"
-        >
-          <swiper-slide v-for="(song, index) in songs" :key="song.id" :virtualIndex="index">
-            <ScrollableContent @click="exitFullscreen()" :class="{'scrolling': isScrolling}" :auto-scrolling="isScrolling" @onScrollUp="scrollUp()" @onScrollDown="scrollDown()">
-              <Songtext :song="song"></Songtext>
-              <br>
-            </ScrollableContent>
-          </swiper-slide>
-        </swiper>
-      </div>
+      <SongSwiper :songs="songs" :song-id="currentSongId" :auto-scrolling="isScrolling" @song-changed="songChanged" />
     </ion-content>
 
     <ion-content :fullscreen="true" v-if="section === 'chords'" :class="'orientation--' + orientation">
-      <div class="chord-list">
-        <template v-for="chord in currentSong.chords" :key="chord">
-          <i :class="'rondo-icon-chord-' + chord.replace('+','plus')" role="button" :aria-label="'Akkord ' + chord + ' abspielen'" @click="playChord(chord)"></i>
-        </template>
-      </div>
+      <SongChords v-if="currentSong" :chords="currentSong.chords" />
     </ion-content>
 
-    <ion-content :fullscreen="true" v-if="section === 'notes'" class="notes-page" :class="'orientation--' + orientation">
-      <PdfViewer :src="`/assets/songdata/songs/notes/${currentSong.id}.pdf`" @fullscreen="onNotesFullscreen" />
+    <ion-content :fullscreen="true" v-if="section === 'notes'" class="notes-page">
+      <PdfViewer v-if="currentSong" :src="`/assets/songdata/songs/notes/${currentSong.id}.pdf`" @fullscreen="onNotesFullscreen" />
     </ion-content>
 
     <ion-footer>
@@ -83,128 +58,70 @@
 
 <script lang="ts">
 import {
+  IonButton,
+  IonButtons,
   IonContent,
+  IonFooter,
   IonHeader,
   IonPage,
   IonToolbar,
-  IonButton,
-  IonButtons,
-  IonFooter,
   useBackButton
 } from '@ionic/vue';
-import { defineComponent } from 'vue';
-import { Swiper, SwiperSlide } from 'swiper/vue';
-import songdata from '@/services/songdata';
-import { isPlatform } from '@ionic/vue';
-import { KeepAwake } from '@capacitor-community/keep-awake';
+import { App } from '@capacitor/app';
+import { defineComponent, ref } from 'vue';
 
-import 'swiper/css';
-import 'swiper/css/virtual';
-
+import AppState from '@/AppState';
+import { useOrientation } from '@/composables/useOrientation';
+import { useSongScroll } from '@/composables/useSongScroll';
 import ISong from '@/interfaces/ISong';
-
-import { Swiper as SwiperInstance } from 'swiper';
-import { Virtual as VirtualModule } from 'swiper/modules';
-import AppState from "@/AppState";
-import SongText from "@/views/SongText.vue";
-import ScrollableContent from "@/views/ScrollableContent.vue";
-import { StatusBar } from '@capacitor/status-bar';
-import { ScreenOrientation } from '@capacitor/screen-orientation';
-
+import ChordService from '@/services/chord.service';
+import FullscreenService from '@/services/fullscreen.service';
 import midiService from '@/services/midi.service';
-import { App } from "@capacitor/app";
-import PdfViewer from "@/views/PdfViewerComponent.vue";
+import songdata from '@/services/songdata';
+import PdfViewer from '@/views/PdfViewerComponent.vue';
+import SongChords from '@/views/SongChords.vue';
+import SongSwiper from '@/views/SongSwiper.vue';
 
+type Section = 'text' | 'chords' | 'notes';
 
 export default defineComponent({
   name: 'Song',
   components: {
-    ScrollableContent,
-    Songtext: SongText,
+    IonButton,
+    IonButtons,
     IonContent,
+    IonFooter,
     IonHeader,
     IonPage,
     IonToolbar,
-    IonButtons,
-    IonButton,
-    IonFooter,
-    Swiper,
-    SwiperSlide,
     PdfViewer,
+    SongChords,
+    SongSwiper,
   },
-  data(): {
-    swiperInstance: SwiperInstance;
-    section: string;
-    isPlaying: boolean;
-    scrollElement: Element | null;
-    isScrolling: boolean;
-    scrollAnimationFrame: number | null;
-    scrollAnimationLastTime: number | null;
-    scrollRemainder: number;
-    lastScrollPosition: number;
-    scrollStuckSince: number | null;
-    currentSongId: number;
-    initialIndex: number;
-    playingChord: HTMLAudioElement | null;
-    windowWidth: number;
-    orientation: 'portrait' | 'landscape';
-    swiperKey: number;
-    removeListeners: () => void;
-  } {
+  setup() {
+    const section = ref<Section>('text');
     return {
-      swiperInstance: null,
-      section: 'text',
+      section,
+      orientation: useOrientation(),
+      ...useSongScroll(() => section.value === 'text'),
+    };
+  },
+  data() {
+    return {
+      currentSongId: parseInt(this.$route.params.id as string),
       isPlaying: false,
-      scrollElement: null,
-      isScrolling: false,
-      scrollAnimationFrame: null,
-      scrollAnimationLastTime: null,
-      scrollRemainder: 0,
-      lastScrollPosition: -1,
-      scrollStuckSince: null,
-      currentSongId: 0,
-      initialIndex: 0,
-      playingChord: null,
-      windowWidth: 0,
-      orientation: 'portrait',
-      swiperKey: 0,
       removeListeners: () => {},
     };
   },
-  setup() {
-    return {
-      VirtualModule
-    };
-  },
   computed: {
-    hasBought(): boolean {
-      return AppState.hasBought;
-    },
     songs(): ISong[] {
-      if (this.hasBought) {
-        return (songdata.list || []).filter((song: ISong) => !song.alternative);
-      } else {
-        return (songdata.list || []).filter((song: ISong) => !song.alternative && song.free);
-      }
+      return (songdata.list || []).filter((song) => !song.alternative && (AppState.hasBought || song.free));
     },
-    currentSong(): ISong {
-      return this.songs.find((song: ISong) => song.id == this.currentSongId);
-    },
-    scrollSpeedFactor(): number {
-      // AppState.scrollSpeed is a 1-10 dial: speed 1 is the historical baseline
-      // (1px per tick), scaling linearly up to 10x at speed 10.
-      return AppState.scrollSpeed;
+    currentSong(): ISong | undefined {
+      return this.songs.find((song) => song.id === this.currentSongId);
     },
   },
   mounted() {
-    this.section = 'text';
-    this.windowWidth = window.innerWidth;
-    this.currentSongId = parseInt(this.$route.params.id as string);
-    this.initialIndex = this.songs.findIndex((song: ISong) => song.id == this.currentSongId);
-    if (this.swiperInstance) {
-      this.swiperInstance.slideTo(this.initialIndex, 0);
-    }
-
     // Replaces the default of Ionic, which would always leave the song
     const backButton = useBackButton(10, () => {
       this.goBack();
@@ -214,233 +131,52 @@ export default defineComponent({
     const appState = App.addListener('appStateChange', ({ isActive }) => {
       if (!isActive) {
         this.stopSong();
-        this.stopChords();
+        ChordService.stop();
       }
-    });
-
-    // handle screen rotations
-    const screenOrientation = ScreenOrientation.addListener('screenOrientationChange', (orientation) => {
-      this.orientationChanged(orientation.type);
     });
 
     // Only remove our own listeners: Ionic needs its own one for the back button on the other pages
     this.removeListeners = () => {
       backButton.unregister();
       appState.then((listener) => listener.remove());
-      screenOrientation.then((listener) => listener.remove());
     };
-    window.addEventListener('keydown', this.handleSongtextArrowScroll);
-    this.orientationChanged();
   },
   unmounted() {
-    if (this.playingChord) {
-      this.playingChord.pause();
-      this.playingChord = null;
-    }
-    if (this.isScrolling) {
-        this.stopAutoScroll();
-    }
     this.stopSong();
-    this.stopChords();
-    this.exitFullscreen();
-    window.removeEventListener('keydown', this.handleSongtextArrowScroll);
+    ChordService.stop();
+    FullscreenService.exit();
     this.removeListeners();
   },
   methods: {
-    handleSongtextArrowScroll: function(event: KeyboardEvent) {
-      if (this.section !== 'text') {
-        return;
-      }
-
-      const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
-        return;
-      }
-
-      this.scrollElement = document.querySelector('.swiper-slide-active .scrollable');
-      if (!this.scrollElement) {
-        return;
-      }
-
-      if (event.key === 'ArrowDown') {
-        event.preventDefault();
-        this.scrollDown();
-        this.scrollBy(120);
-      } else if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        this.scrollUp();
-        this.scrollBy(-120);
-      }
+    songChanged(songId: number) {
+      this.currentSongId = songId;
+      this.stopAutoScroll();
+      this.stopSong();
     },
-    orientationChanged: async function(type?: string) {
-      const orientationType = type || (await ScreenOrientation.orientation()).type;
-      if (orientationType === 'landscape-primary' || orientationType === 'landscape-secondary') {
-        this.orientation = 'landscape';
+    toggleChords() {
+      document.body.classList.toggle('rondo-show-chords');
+    },
+    goBack() {
+      if (this.$route.name !== 'Song') {
+        // already leaving, e.g. after a second press
+        return;
+      }
+      if (this.section === 'text') {
+        this.$router.back();
       } else {
-        this.orientation = 'portrait';
-      }
-      // Hide swiper during orientation animation, then update width once after layout settles
-      setTimeout(() => {
-        this.windowWidth = window.innerWidth;
-        if (this.swiperInstance) {
-          this.initialIndex = this.swiperInstance.activeIndex;
-        }
-        this.swiperKey++;
-      }, 350);
-    },
-    slideChanged: function() {
-      if (this.swiperInstance) {
-        if (this.songs[this.swiperInstance.activeIndex]) {
-          this.currentSongId = this.songs[this.swiperInstance.activeIndex].id;
-        }
-        this.stopAutoScroll();
-        this.stopSong();
+        this.section = 'text';
       }
     },
-    setSwiperInstance: function (swiper: any) {
-      this.swiperInstance = swiper;
-    },
-    toggleChords: function() {
-        if (this.section == 'text') {
-            document.body.classList.toggle('rondo-show-chords');
-        }
-    },
-    goBack: function () {
-        if (this.$route.name !== 'Song') {
-            // already leaving, e.g. after a second press
-            return;
-        }
-        if (this.section === 'text') {
-            this.$router.back();
-        } else {
-            this.section = 'text';
-        }
-    },
-
-    // Scrolling
-    scrollUp: function() {
-        this.exitFullscreen();
-    },
-    scrollDown: function() {
-        this.enterFullscreen();
-    },
-    getScrollPosition: function() {
-        if (this.scrollElement) {
-            return this.scrollElement.scrollTop;
-        } else {
-            return 0;
-        }
-    },
-    scrollBy: function(y: number) {
-        if (this.scrollElement) {
-            this.scrollElement.scrollTop = this.getScrollPosition() + y;
-        }
-    },
-    getScrollSpeedPxPerSecond: function() {
-        // Historically autoscroll moved 1px every 40ms (chords shown) or every
-        // 80ms (chords hidden); keep that as the baseline rate for speed 5/10.
-        const baseIntervalMs = document.body.classList.contains('rondo-show-chords') ? 40 : 80;
-        return (1000 / baseIntervalMs) * this.scrollSpeedFactor;
-    },
-    startAutoScroll: async function() {
-        if (this.section != 'text') {
-            return;
-        }
-        await KeepAwake.keepAwake();
-        this.enterFullscreen();
-        this.isScrolling = true;
-        this.scrollRemainder = 0;
-        this.scrollAnimationLastTime = null;
-        this.scrollStuckSince = null;
-        this.scrollElement = document.querySelector('.swiper-slide-active .scrollable');
-        this.lastScrollPosition = this.getScrollPosition();
-
-        // Driven by requestAnimationFrame (synced to the display's own refresh
-        // rate) and by real elapsed time rather than a fixed setInterval tick,
-        // so the scroll speed stays constant and smooth even if a frame is
-        // delayed, instead of the jerky "stall, then jump" look a timer gives.
-        const step = (timestamp: number) => {
-            if (!this.isScrolling) {
-                return;
-            }
-            if (this.scrollAnimationLastTime === null) {
-                this.scrollAnimationLastTime = timestamp;
-            }
-            const deltaMs = timestamp - this.scrollAnimationLastTime;
-            this.scrollAnimationLastTime = timestamp;
-
-            this.scrollRemainder += this.getScrollSpeedPxPerSecond() * deltaMs / 1000;
-            const pixels = Math.floor(this.scrollRemainder);
-            if (pixels > 0) {
-                this.scrollRemainder -= pixels;
-                this.scrollBy(pixels);
-            }
-
-            const currentPosition = this.getScrollPosition();
-            if (currentPosition === this.lastScrollPosition) {
-                if (this.scrollStuckSince === null) {
-                    this.scrollStuckSince = timestamp;
-                } else if (timestamp - this.scrollStuckSince > 500) {
-                    // reached the end of the scrollable content
-                    this.stopAutoScroll();
-                    return;
-                }
-            } else {
-                this.scrollStuckSince = null;
-                this.lastScrollPosition = currentPosition;
-            }
-
-            this.scrollAnimationFrame = requestAnimationFrame(step);
-        };
-        this.scrollAnimationFrame = requestAnimationFrame(step);
-    },
-    stopAutoScroll: function() {
-        KeepAwake.allowSleep();
-        this.isScrolling = false;
-        if (this.scrollAnimationFrame !== null) {
-            cancelAnimationFrame(this.scrollAnimationFrame);
-            this.scrollAnimationFrame = null;
-        }
-        this.scrollAnimationLastTime = null;
-        this.scrollStuckSince = null;
-        this.lastScrollPosition = -1;
-        this.scrollRemainder = 0;
-        this.exitFullscreen();
-    },
-    exitFullscreen: function() {
-        document.body.classList.remove('rondo-fullscreen');
-        if (isPlatform('ios')) {
-          // only for ios, there is a bug in android
-          StatusBar.show();
-        }
-    },
-    onNotesFullscreen: function(isFullscreen: boolean) {
+    onNotesFullscreen(isFullscreen: boolean) {
       if (isFullscreen) {
-        this.enterFullscreen();
+        FullscreenService.enter();
       } else {
-        this.exitFullscreen();
+        FullscreenService.exit();
       }
-    },
-    enterFullscreen: function() {
-        document.body.classList.add('rondo-fullscreen');
-        if (isPlatform('ios')) {
-          // only for ios, there is a bug in android
-          StatusBar.hide();
-        }
     },
 
     // Playback
-    playChord: function(chord: string) {
-      this.stopChords();
-      this.playingChord = new Audio('assets/songdata/mp3-chords/' + chord + '.mp3');
-      this.playingChord.play();
-    },
-    stopChords: function () {
-      if (this.playingChord) {
-        this.playingChord.pause();
-      }
-    },
-    startSong: async function() {
+    async startSong() {
       this.stopSong();
       this.isPlaying = true;
       try {
@@ -451,7 +187,7 @@ export default defineComponent({
         this.isPlaying = false;
       }
     },
-    stopSong: function() {
+    stopSong() {
       midiService.stop();
       this.isPlaying = false;
     },
