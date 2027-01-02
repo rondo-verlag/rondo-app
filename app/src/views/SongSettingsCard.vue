@@ -42,6 +42,18 @@
             </div>
           </div>
         </div>
+
+        <div class="settings-section">
+          <div class="section-title">Griffbilder</div>
+          <InstrumentSwitch :instruments="['guitar', 'piano', 'ukulele']" :selected="instruments.chords" label="Instrument der Griffbilder" @select="InstrumentService.setChordInstrument($event)" />
+          <p class="hint">Instrument auf der Akkordseite aller Lieder.</p>
+        </div>
+
+        <div class="settings-section">
+          <div class="section-title">Klang der Lieder</div>
+          <InstrumentSwitch :instruments="['original', 'guitar', 'piano', 'ukulele']" :selected="instruments.song" label="Klang der Lieder" @select="InstrumentService.setSongInstrument($event)" />
+          <p class="hint">«Original» spielt jedes Lied mit seinem eigenen Instrument.</p>
+        </div>
       </div>
     </ion-content>
   </ion-page>
@@ -58,9 +70,12 @@ import {
   IonButtons,
 } from '@ionic/vue';
 import AppState, { MIN_SCROLL_SPEED, MAX_SCROLL_SPEED } from '@/AppState';
+import InstrumentService from '@/services/instrument.service';
+import InstrumentSwitch from '@/views/InstrumentSwitch.vue';
 
 const minSpeed = MIN_SCROLL_SPEED;
 const maxSpeed = MAX_SCROLL_SPEED;
+const instruments = InstrumentService.state;
 
 const scrollSpeed = computed({
   get: () => AppState.scrollSpeed,
@@ -133,6 +148,12 @@ const scrollSpeed = computed({
     -webkit-appearance: none;
     margin: 0;
   }
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--rondo-text-muted);
+  margin: 6px 4px 0;
 }
 
 .speed-hints {

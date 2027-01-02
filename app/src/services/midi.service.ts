@@ -1,5 +1,6 @@
 import MidiPlayer from 'midi-player-js';
 import { Soundfont } from 'smplr';
+import InstrumentService, { Instrument, SongInstrument } from '@/services/instrument.service';
 
 const GM_INSTRUMENT_NAMES: Record<number, string> = {
   0: 'acoustic_grand_piano',
@@ -7,8 +8,26 @@ const GM_INSTRUMENT_NAMES: Record<number, string> = {
   25: 'acoustic_guitar_nylon',
 };
 
+interface Sound {
+  program: number;
+  // Deeper notes are played one or more octaves higher
+  lowestNote?: number;
+  // Longest time a note sounds, in seconds
+  maxDuration?: number;
+}
+
+const SOUNDS: Record<Instrument, Sound> = {
+  guitar: { program: 25 },
+  piano: { program: 0 },
+  // We have no recording of a ukulele. Short, high notes of the nylon guitar come close.
+  ukulele: { program: 25, lowestNote: 60, maxDuration: 1.2 },
+};
+
 // The bundled samples are very quiet. This brings the songs to the loudness of the chord sounds.
 const INSTRUMENT_GAIN = 40;
+
+// In seconds
+const CHORD_DURATION = 2.5;
 
 class MidiService {
   private audioContext: AudioContext | null = null;
@@ -18,18 +37,15 @@ class MidiService {
   private channelPrograms: Record<number, number> = {};
   private activeNotes: Record<string, () => void> = {};
   private playRequest = 0;
+  private chordNotes: (() => void)[] = [];
+  private chordRequest = 0;
+  private songInstrument: SongInstrument = 'original';
 
   async play(midiUrl: string, onEnd: () => void): Promise<void> {
     this.stop();
     const request = this.playRequest;
 
-    if (!this.audioContext) {
-      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      this.output = this.createOutput(this.audioContext);
-    }
-    if (this.audioContext.state === 'suspended') {
-      await this.audioContext.resume();
-    }
+    const audioContext = await this.getAudioContext();
 
     const response = await fetch(midiUrl);
     const arrayBuffer = await response.arrayBuffer();
@@ -40,7 +56,8 @@ class MidiService {
     player.on('endOfFile', onEnd);
     player.loadArrayBuffer(arrayBuffer);
 
-    await this.loadInstruments(this.audioContext, this.getUsedPrograms(player));
+    const songInstrument = InstrumentService.state.song;
+    await this.loadInstruments(audioContext, this.getPrograms(player, songInstrument));
 
     // Stopped or started again while loading
     if (request !== this.playRequest) return;
@@ -48,7 +65,57 @@ class MidiService {
     this.channelPrograms = {};
     this.activeNotes = {};
     this.player = player;
+    this.songInstrument = songInstrument;
     this.player.play();
+  }
+
+  /** Loads the samples in advance, so that the first chord sounds without delay */
+  async preload(instrument: Instrument): Promise<void> {
+    await this.loadInstruments(this.createAudioContext(), new Set([SOUNDS[instrument].program]));
+  }
+
+  /** Plays the notes shortly after each other, like a strummed chord */
+  async playChord(notes: number[], instrument: Instrument): Promise<void> {
+    this.stopChord();
+    const request = this.chordRequest;
+    const { program } = SOUNDS[instrument];
+    const audioContext = await this.getAudioContext();
+    await this.loadInstruments(audioContext, new Set([program]));
+    if (request !== this.chordRequest) return;
+
+    this.chordNotes = notes.map((note, index) => this.instruments[program].start({
+      note,
+      time: audioContext.currentTime + index * 0.03,
+      velocity: 90,
+      duration: CHORD_DURATION,
+    }));
+  }
+
+  stopChord(): void {
+    this.chordRequest++;
+    this.chordNotes.forEach((stop) => stop());
+    this.chordNotes = [];
+  }
+
+  private createAudioContext(): AudioContext {
+    if (!this.audioContext) {
+      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      this.output = this.createOutput(this.audioContext);
+    }
+    return this.audioContext;
+  }
+
+  /** Ready to play, call this after a tap of the user */
+  private async getAudioContext(): Promise<AudioContext> {
+    const audioContext = this.createAudioContext();
+    if (audioContext.state === 'suspended') {
+      await audioContext.resume();
+    }
+    return audioContext;
+  }
+
+  private getPrograms(player: InstanceType<typeof MidiPlayer.Player>, songInstrument: SongInstrument): Set<number> {
+    return songInstrument === 'original' ? this.getUsedPrograms(player) : new Set([SOUNDS[songInstrument].program]);
   }
 
   /** Limits the volume when many notes play at once, which would be distorted otherwise */
@@ -111,17 +178,22 @@ class MidiService {
 
   private handleEvent(event: any): void {
     if (!this.audioContext) return;
-    const prog = this.channelPrograms[event.channel] ?? 0;
-    const instrument = this.instruments[prog] ?? this.instruments[0] ?? Object.values(this.instruments)[0];
+    const sound: Sound = this.songInstrument === 'original'
+      ? { program: this.channelPrograms[event.channel] ?? 0 }
+      : SOUNDS[this.songInstrument];
+    const instrument = this.instruments[sound.program] ?? this.instruments[0] ?? Object.values(this.instruments)[0];
     if (!instrument) return;
 
     if (event.name === 'Note on' && event.velocity > 0) {
       const key = `${event.channel}-${event.noteNumber}`;
       if (this.activeNotes[key]) this.activeNotes[key]();
+      let note: number = event.noteNumber;
+      while (sound.lowestNote && note < sound.lowestNote) note += 12;
       this.activeNotes[key] = instrument.start({
-        note: event.noteNumber,
+        note,
         time: this.audioContext.currentTime,
         velocity: event.velocity,
+        duration: sound.maxDuration,
       });
     } else if (event.name === 'Note off' || (event.name === 'Note on' && event.velocity === 0)) {
       const key = `${event.channel}-${event.noteNumber}`;
