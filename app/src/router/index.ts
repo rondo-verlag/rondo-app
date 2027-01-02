@@ -7,6 +7,7 @@ import SongCard from "@/views/SongCard.vue";
 import MenuList from "@/views/MenuList.vue";
 import PaymentCard from "@/views/PaymentCard.vue";
 import SongSettingsCard from "@/views/SongSettingsCard.vue";
+import ViewSettingsCard from "@/views/ViewSettingsCard.vue";
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -32,6 +33,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/payment',
     name: 'PaymentCard',
     component: PaymentCard
+  },
+  {
+    path: '/view-settings',
+    name: 'ViewSettingsCard',
+    component: ViewSettingsCard
   },
   {
     path: '/song-settings',

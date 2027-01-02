@@ -124,7 +124,7 @@ export default defineComponent({
 
 <style scoped>
 a {
-  color: var(--rondo-accent);
+  color: var(--rondo-accent-text);
   text-decoration: none;
 }
 </style>

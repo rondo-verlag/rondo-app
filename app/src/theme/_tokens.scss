@@ -1,6 +1,6 @@
 // All colors and sizes of the Rondo design. Change them here, not in the components.
 //
-// The class "ion-palette-dark" on <html> selects the dark mode, see index.html. Without it the app is light.
+// The class "ion-palette-dark" on <html> selects the dark mode, see theme.service.ts. Without it the app is light.
 // Every color that differs between the modes needs a value in both blocks.
 
 :root {
@@ -12,9 +12,6 @@
   --rondo-radius-card: 12px;
 
   // Editions of the song book
-  --rondo-edition-red: red;
-  --rondo-edition-blue: #09f;
-  --rondo-edition-orange: darkorange;
   --rondo-edition-pink: #c74375;
 }
 
@@ -24,12 +21,13 @@
 
   // Text
   --rondo-text: black;
-  --rondo-text-placeholder: #777;
+  --rondo-accent-text: #b35900; // darkorange is hard to read on white
+  --rondo-text-placeholder: #666;
   --rondo-text-comment: #666;
-  --rondo-text-dimmed: #777;
+  --rondo-text-dimmed: #666;
   --rondo-text-muted: #666;
   --rondo-text-disabled: #999;
-  --rondo-text-legal: #777;
+  --rondo-text-legal: #666;
 
   // Surfaces
   --rondo-background: white;
@@ -39,14 +37,19 @@
   --rondo-card-bg-active: #eaeaea;
   --rondo-card-border: #e0e0e0;
   --rondo-input-bg: white;
+  --rondo-segment-bg: white;
   --rondo-divider: #ccc;
 
   // States
   --rondo-success: #2e7d32;
   --rondo-error: #c62828;
 
-  --rondo-edition-green: #1b8a1b;
-  --rondo-edition-yellow: #c88a00;
+  // Editions, darker so that they stay readable on white
+  --rondo-edition-red: #d60000;
+  --rondo-edition-blue: #0071c2;
+  --rondo-edition-orange: #b35900;
+  --rondo-edition-green: #1b7d1b;
+  --rondo-edition-yellow: #8a6a00;
 }
 
 // Dark mode
@@ -55,6 +58,7 @@
 
   // Text
   --rondo-text: white;
+  --rondo-accent-text: darkorange;
   --rondo-text-placeholder: #ccc;
   --rondo-text-comment: #bbb;
   --rondo-text-dimmed: #999;
@@ -70,12 +74,17 @@
   --rondo-card-bg-active: #2c2c2e;
   --rondo-card-border: #2c2c2e;
   --rondo-input-bg: #2c2c2e;
+  --rondo-segment-bg: #3a3a3c;
   --rondo-divider: #555;
 
   // States
   --rondo-success: #4caf50;
   --rondo-error: #ff6b6b;
 
+  // Editions
+  --rondo-edition-red: red;
+  --rondo-edition-blue: #09f;
+  --rondo-edition-orange: darkorange;
   --rondo-edition-green: #9f9;
   --rondo-edition-yellow: #ffeb00;
 }

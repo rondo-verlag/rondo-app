@@ -30,19 +30,19 @@
         <br />
         <br />
 
-<!--        <div class="menu-list">-->
-<!--          <div class="menu-item" @click="$router.push('/view-settings')">-->
-<!--            <span class="menu-item__label">Anzeigeeinstellungen</span>-->
-<!--            <span class="menu-item__chevron">-->
-<!--                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">-->
-<!--                  <polyline points="9 18 15 12 9 6"></polyline>-->
-<!--                </svg>-->
-<!--              </span>-->
-<!--          </div>-->
-<!--        </div>-->
+        <div class="menu-list">
+          <div class="menu-item" @click="$router.push('/view-settings')">
+            <span class="menu-item__label">Anzeigeeinstellungen</span>
+            <span class="menu-item__chevron">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </span>
+          </div>
+        </div>
 
-<!--        <br />-->
-<!--        <br />-->
+        <br />
+        <br />
 
         <div class="menu-list">
           <div class="menu-item" @click="$router.push('/song-settings')">
@@ -166,7 +166,7 @@ export default defineComponent({
     background-color: var(--rondo-card-bg-active);
 
     .menu-item__chevron svg {
-      color: var(--rondo-accent);
+      color: var(--rondo-accent-text);
       transform: translateX(2px);
     }
   }
@@ -176,7 +176,7 @@ export default defineComponent({
       background-color: var(--rondo-card-bg-active);
 
       .menu-item__chevron svg {
-        color: var(--rondo-accent);
+        color: var(--rondo-accent-text);
       }
     }
   }

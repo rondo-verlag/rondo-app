@@ -141,7 +141,7 @@ export default defineComponent({
 }
 
 a {
-  color: var(--rondo-accent);
+  color: var(--rondo-accent-text);
   text-decoration: none;
 }
 

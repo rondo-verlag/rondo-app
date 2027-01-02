@@ -31,7 +31,7 @@ ion-footer {
 
 .rondo-tab--selected {
   i {
-    color: var(--rondo-accent);
+    color: var(--rondo-accent-text);
   }
 }
 
@@ -67,7 +67,7 @@ ion-footer {
 }
 
 .rondo-show-chords .rondo-header-buttons-right .icon.rondo-icon-show-chord {
-  color: var(--rondo-accent) !important;
+  color: var(--rondo-accent-text) !important;
 }
 
 .chord-list {
