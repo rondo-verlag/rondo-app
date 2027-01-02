@@ -88,3 +88,33 @@ ion-footer {
     width: 20%;
   }
 }
+
+.chord-transpose {
+  margin: 16px 16px 0;
+}
+
+// As large as the diagrams, which have the font size of the list
+.chord-without-diagram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 33%;
+  height: 1em;
+  vertical-align: top;
+
+  span {
+    font-size: 13px;
+    text-align: center;
+    color: var(--rondo-text-muted);
+  }
+
+  b {
+    display: block;
+    font-size: 24px;
+    color: var(--rondo-text);
+  }
+}
+
+.orientation--landscape .chord-without-diagram {
+  width: 20%;
+}

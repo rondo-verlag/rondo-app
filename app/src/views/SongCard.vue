@@ -37,7 +37,7 @@
     </ion-content>
 
     <ion-content :fullscreen="true" v-if="section === 'chords'" :class="'orientation--' + orientation">
-      <SongChords v-if="currentSong" :chords="currentSong.chords" />
+      <SongChords v-if="currentSong" :song="currentSong" />
     </ion-content>
 
     <ion-content :fullscreen="true" v-if="section === 'notes'" class="notes-page">

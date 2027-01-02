@@ -49,6 +49,11 @@
     }
   }
 
+  .song-transpose {
+    display: none;
+    margin-top: 12px;
+  }
+
   .song-html {
     margin-top: 16px;
     font-size: 1.3em;
@@ -115,6 +120,10 @@
 
 .rondo-show-chords {
   .songtext {
+    .song-transpose {
+      display: flex;
+    }
+
     .chord,
     .empty-chord {
       height: 1.2em;

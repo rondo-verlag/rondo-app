@@ -6,8 +6,9 @@
       <div class="page-numbers">
         <span v-html="pageNumbers"></span>
       </div>
+      <TransposeControl v-if="song.chords.length" :song-id="song.id" class="song-transpose" />
       <div class="song-html">
-        <div v-html="html"></div>
+        <div v-html="transposedHtml"></div>
         <br />
         <div class="copyright" v-if="song.license">{{song.license}}</div>
         <div class="report-error-link">
@@ -24,11 +25,13 @@
 <script lang="ts">
 import { defineComponent, PropType } from 'vue';
 import ISong from '@/interfaces/ISong';
+import TransposeService, { transposeHtml } from '@/services/transpose.service';
 import BrowserLink from "@/views/BrowserLink.vue";
+import TransposeControl from '@/views/TransposeControl.vue';
 
 export default defineComponent({
   name: 'Songtext',
-  components: { Browserlink: BrowserLink },
+  components: { Browserlink: BrowserLink, TransposeControl },
   props: {
     song: { type: Object as PropType<ISong>, required: true }
   },
@@ -39,6 +42,9 @@ export default defineComponent({
   },
   inject: ['appVersion'],
   computed: {
+    transposedHtml(): string {
+      return transposeHtml(this.html ?? '', this.song.chords, TransposeService.get(this.song.id));
+    },
     pageNumbers(): string {
       const pages = [];
       if (this.song.pageRondo2024) {
