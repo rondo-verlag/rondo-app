@@ -22,14 +22,15 @@
 </template>
 
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, PropType } from 'vue';
+import ISong from '@/interfaces/ISong';
 import BrowserLink from "@/views/BrowserLink.vue";
 
 export default defineComponent({
   name: 'Songtext',
   components: { Browserlink: BrowserLink },
   props: {
-    song: Object
+    song: { type: Object as PropType<ISong>, required: true }
   },
   data(): { html: string | null } {
     return {

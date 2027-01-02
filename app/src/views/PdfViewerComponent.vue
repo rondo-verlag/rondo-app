@@ -120,13 +120,14 @@ export default defineComponent({
       await nextTick();
       updateHeight();
 
-      observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      const pageObserver = new IntersectionObserver((entries) => entries.forEach((entry) => {
         const slot = slots.find(({ el }) => el === entry.target);
         if (!slot) return;
         if (!entry.isIntersecting) clearPage(slot);
         else if (!slot.task) drawPage(slot);
       }), { root: scrollElement ?? null, rootMargin: '50% 0px' });
-      slots.forEach(({ el }) => observer.observe(el));
+      observer = pageObserver;
+      slots.forEach(({ el }) => pageObserver.observe(el));
     };
 
     // --- Touch ---

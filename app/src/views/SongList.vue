@@ -126,7 +126,7 @@ export default defineComponent({
   ionViewDidEnter() {
     this.removeBackButton = useBackButton(10, () => {
       this.query = '';
-      document.getElementById('song-search-input').blur();
+      document.getElementById('song-search-input')?.blur();
     }).unregister;
   },
   ionViewWillLeave() {
@@ -136,7 +136,7 @@ export default defineComponent({
     clearSearch() {
       this.query = '';
       setTimeout(() => {
-        document.getElementById('song-search-input')!.focus();
+        document.getElementById('song-search-input')?.focus();
       }, 500);
     }
   }

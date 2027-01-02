@@ -7,7 +7,8 @@ import AppState, { StoreStatus } from "@/AppState";
 const PRODUCT_ID = 'ch.rondo.songbookapp.fullversion';
 
 class purchaseService {
-  private store: CdvPurchase.Store;
+  // Undefined until "deviceready", later methods check this first
+  private store!: CdvPurchase.Store;
   private receiptsReady = false;
   private orderPlaced = false;
 
